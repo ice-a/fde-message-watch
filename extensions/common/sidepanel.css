@@ -1,0 +1,21 @@
+@import url('./popup.css');
+
+body.side-panel { width: 100%; min-width: 320px; max-width: none; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+body.side-panel main { flex: 1 1 auto; min-height: 0; height: auto; overflow-y: auto; padding: 0 16px 20px; }
+body.side-panel .app-header { flex: 0 0 auto; height: 62px; padding-inline: 16px; margin-bottom: 0; background: var(--bg); }
+body.side-panel .current-page { padding-top: 20px; }
+body.side-panel .actions button { flex: 1 1 auto; min-width: 0; padding-inline: 8px; }
+body.side-panel .task-panel { margin-top: 4px; }
+body.side-panel .settings-panel { margin-top: 0; }
+body.side-panel .message { padding-bottom: 4px; }
+body.side-panel .empty-state { min-height: 150px; }
+body.side-panel .task-list { max-height: none; }
+body.side-panel dialog { max-width: min(366px, calc(100vw - 20px)); }
+
+@media (max-width: 360px) {
+  body.side-panel { min-width: 300px; }
+  body.side-panel main { padding-inline: 13px; }
+  body.side-panel .app-header { padding-inline: 13px; }
+  body.side-panel .field-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

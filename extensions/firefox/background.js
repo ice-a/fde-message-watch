@@ -372,6 +372,10 @@ browser.runtime.onInstalled.addListener(async (details) => {
   await scheduleAlarm()
 })
 
+browser.action.onClicked.addListener(() => {
+  browser.sidebarAction.open().catch(() => {})
+})
+
 browser.runtime.onStartup.addListener(scheduleAlarm)
 
 browser.alarms.onAlarm.addListener(async (alarm) => {

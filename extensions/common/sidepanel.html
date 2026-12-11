@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>哨塔网页监控</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body class="side-panel">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M7 23.5V14a9 9 0 0 1 18 0v9.5a3 3 0 0 1-3 3h-4.5v-7h4.5V14a6 6 0 0 0-12 0v9.5H7Z" fill="currentColor"/></svg>
+      </span>
+      <div><strong>哨塔</strong><small>WEB WATCHTOWER</small></div>
+    </div>
+    <span id="state" class="status-pill">连接中</span>
+  </header>
+
+  <main>
+    <section class="current-page">
+      <div class="section-label"><span>当前页面</span><em id="binding-status" class="binding-status">正在读取…</em></div>
+      <h1 id="page-title">读取页面…</h1>
+      <div class="actions">
+        <button id="register" class="action-primary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>绑定后台</span>
+        </button>
+        <button id="scan" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2M4 12a8 8 0 1 0 2.3-5.7L4 8.6M4 4v4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>立即检测</span>
+        </button>
+        <button id="sync" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-5V2M4 17h5v5M5.1 9A8 8 0 0 1 18 5l2 2M18.9 15A8 8 0 0 1 6 19l-2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>同步配置</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="task-panel">
+      <div class="panel-head">
+        <div><span>监控任务</span><strong id="task-count">0 个任务</strong></div>
+        <button type="button" id="task-refresh" class="icon-button" aria-label="刷新任务列表">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-5V2M4 17h5v5M5.1 9A8 8 0 0 1 18 5l2 2M18.9 15A8 8 0 0 1 6 19l-2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div id="task-list" class="task-list"><div class="empty-state"><span></span><p>暂无监控任务</p><small>绑定当前页面后，任务会显示在这里</small></div></div>
+    </section>
+
+    <section class="settings-panel">
+      <div class="panel-head"><div><span>监控设置</span><strong>配置当前页面</strong></div></div>
+      <form id="config-form">
+        <label class="field-label">运行模式
+          <select id="backend-mode">
+            <option value="local">独立运行（无需后端）</option>
+            <option value="server">连接哨塔后台</option>
+          </select>
+        </label>
+        <div id="server-fields" class="server-fields">
+          <label class="field-label">服务地址<input id="server-url" type="url" placeholder="http://127.0.0.1:3000"></label>
+          <label class="field-label">访问令牌<input id="token" type="password" placeholder="服务器 ADMIN_TOKEN"></label>
+        </div>
+        <div class="field-row">
+          <label class="field-label">检测间隔（秒）<input id="interval" type="number" min="30" max="3600"></label>
+          <label class="field-label">匹配方式<select id="match-mode"><option value="any">任一命中</option><option value="all">全部命中</option></select></label>
+        </div>
+        <label class="field-label">监控区域
+          <button type="button" id="pick" class="picker-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 6 6v12l3 2 6-3 3 2V5l-3-2-6 3Zm0 0v15m6-12v12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            在网页上点选区域
+          </button>
+          <span id="selected-region" class="selected-region">尚未点选区域</span>
+        </label>
+        <div class="field-row">
+          <label class="field-label">包含关键词<input id="include" placeholder="发布, 上线"></label>
+          <label class="field-label">排除关键词<input id="exclude" placeholder="广告, 加载中"></label>
+        </div>
+        <div class="switch-list">
+          <label class="switch"><input id="enabled" type="checkbox"><span class="toggle"></span><b>启用页面监控</b></label>
+          <label class="switch"><input id="desktop-notifications" type="checkbox"><span class="toggle"></span><b>系统桌面通知</b></label>
+          <label class="switch"><input id="notify-initial" type="checkbox"><span class="toggle"></span><b>首次检测也推送</b></label>
+        </div>
+        <div class="permission-box">
+          <div><strong>系统通知权限</strong><span id="notification-status">检查中…</span></div>
+          <button type="button" id="notification-permission">授权并测试</button>
+        </div>
+        <button class="primary save-button" type="submit">保存设置</button>
+      </form>
+    </section>
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+  </main>
+
+  <dialog id="task-dialog">
+    <form method="dialog" id="task-edit-form">
+      <div class="dialog-head"><div><span>任务设置</span><h2>编辑监控任务</h2></div><button type="button" id="task-cancel" class="dialog-close" aria-label="关闭">×</button></div>
+      <input id="task-id" type="hidden">
+      <label class="field-label">任务名称<input id="task-title" required></label>
+      <div class="field-row"><label class="field-label">检测间隔（秒）<input id="task-interval" type="number" min="30" max="86400" required></label><label class="field-label">匹配方式<select id="task-match-mode"><option value="any">任一命中</option><option value="all">全部命中</option></select></label></div>
+      <label class="field-label">提取选择器<input id="task-selector" placeholder="留空监控整页"></label>
+      <label class="field-label">包含关键词<input id="task-include" placeholder="发布, 上线"></label>
+      <label class="field-label">排除关键词<input id="task-exclude" placeholder="广告, 加载中"></label>
+      <label class="switch"><input id="task-enabled" type="checkbox"><span class="toggle"></span><b>启用任务</b></label>
+      <div class="dialog-actions"><button type="button" id="task-cancel-secondary">取消</button><button class="primary" type="submit">保存修改</button></div>
+    </form>
+  </dialog>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,5 +1,10 @@
 importScripts('monitor-core.js')
 
+if (chrome.sidePanel) {
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {})
+  chrome.sidePanel.setOptions({ path: 'sidepanel.html', enabled: true }).catch(() => {})
+}
+
 const DEFAULTS = {
   serverUrl: 'http://127.0.0.1:3000',
   token: '',
