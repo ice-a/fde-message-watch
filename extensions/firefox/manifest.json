@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "哨塔网页监控 - Firefox",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "在浏览器中独立监控当前网页内容变化，并用系统通知提醒。",
   "permissions": ["storage", "activeTab", "scripting", "alarms"],
   "optional_permissions": ["notifications"],
