@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b100d" />
+    <meta name="description" content="哨塔：可自托管的网页内容变更监控与消息推送工具。" />
+    <meta property="og:title" content="哨塔 · 网页变更监控" />
+    <meta property="og:description" content="监控网页变化，把重要更新送到飞书、Bark 和 Webhook。" />
+    <title>哨塔 · 网页变更监控</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./assets/site.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <header class="site-header">
+      <a class="wordmark" href="#top" aria-label="哨塔首页"><span class="mark"><i></i><i></i><i></i></span><span>哨塔<small>WEB WATCHTOWER</small></span></a>
+      <nav aria-label="主导航">
+        <a href="#capabilities">能力</a>
+        <a href="#workflow">工作流</a>
+        <a href="#quickstart">快速开始</a>
+        <a href="https://github.com/ice-a/fde-message-watch" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="kicker"><span></span> SELF-HOSTED · OPEN SOURCE</p>
+          <h1>盯住关键网页，<br /><em>只接收真正变化。</em></h1>
+          <p class="lead">服务端定时抓取公开网页，浏览器插件读取登录态和动态页面。内容发生变化时，哨塔把结果送到飞书、Bark 或任意 Webhook。</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#quickstart">开始部署 <span>↓</span></a>
+            <a class="button secondary" href="https://github.com/ice-a/fde-message-watch#readme" target="_blank" rel="noreferrer">查看 README</a>
+          </div>
+          <div class="facts" aria-label="项目特点">
+            <div><strong>30s–24h</strong><span>自定义轮询周期</span></div>
+            <div><strong>2</strong><span>浏览器扩展</span></div>
+            <div><strong>3</strong><span>通知渠道</span></div>
+          </div>
+        </div>
+
+        <div class="radar-stage" aria-label="哨塔工作状态示意图">
+          <div class="coordinate top">SIGNAL / 03</div>
+          <div class="coordinate side">MONITORING NODE</div>
+          <div class="radar">
+            <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+            <span class="cross x"></span><span class="cross y"></span>
+            <span class="sweep"></span>
+            <span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span>
+            <span class="center"></span>
+          </div>
+          <div class="signal-card one"><i class="ok"></i><div><b>监控任务</b><span>公告页 · 300s</span></div><strong>ACTIVE</strong></div>
+          <div class="signal-card two"><i></i><div><b>内容变化</b><span>已捕获第 12 次更新</span></div><strong>+01</strong></div>
+          <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+        </div>
+      </section>
+
+      <section class="ticker" aria-label="核心能力">
+        <div><span>PUBLIC PAGES</span> 服务端定时抓取</div>
+        <div><span>LOGGED-IN DOM</span> 插件读取动态页面</div>
+        <div><span>SMART FILTER</span> 关键词精确过滤</div>
+        <div><span>INSTANT ALERT</span> 多渠道即时推送</div>
+      </div>
+
+      <section id="capabilities" class="section capabilities">
+        <header class="section-head">
+          <p class="kicker"><span></span> CAPABILITIES</p>
+          <h2>从页面采集，到消息抵达</h2>
+          <p>一套工具覆盖公开网页、登录后台与动态 DOM。无需把页面内容交给第三方平台。</p>
+        </header>
+        <div class="capability-grid">
+          <article>
+            <span class="index">01</span>
+            <div class="icon">⌁</div>
+            <h3>网页定时监控</h3>
+            <p>设置目标地址、检测周期和内容选择器。哨塔在后台持续检查，并在页面更新时记录事件。</p>
+          </article>
+          <article>
+            <span class="index">02</span>
+            <div class="icon">◎</div>
+            <h3>登录态页面</h3>
+            <p>Chrome / Firefox 插件读取当前标签页内容，支持登录后页面、动态渲染页面和浏览器可见区域。</p>
+          </article>
+          <article>
+            <span class="index">03</span>
+            <div class="icon">⌗</div>
+            <h3>精确内容过滤</h3>
+            <p>使用 CSS Selector 或 XPath 提取正文，并配置包含 / 排除关键词，减少无关变化带来的打扰。</p>
+          </article>
+          <article>
+            <span class="index">04</span>
+            <div class="icon">↗</div>
+            <h3>多渠道通知</h3>
+            <p>支持飞书机器人、Bark 与通用 Webhook。每个任务可以指定渠道，结构化 JSON 易于接入现有系统。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="workflow" class="section workflow">
+        <div class="workflow-copy">
+          <p class="kicker"><span></span> WORKFLOW</p>
+          <h2>三步，建立自己的监控站</h2>
+          <p class="intro">部署在服务器、浏览器或内网。数据默认写入本地磁盘，配置简单，迁移直接。</p>
+          <ol class="steps">
+            <li><span>01</span><div><b>部署服务</b><p>使用 Docker Compose 启动哨塔，设置管理令牌和数据目录。</p></div></li>
+            <li><span>02</span><div><b>安装插件</b><p>生成 Chrome / Firefox 扩展，在目标页面点选需要监控的区域。</p></div></li>
+            <li><span>03</span><div><b>配置通知</b><p>添加飞书、Bark 或 Webhook 渠道，绑定任务并选择推送范围。</p></div></li>
+          </ol>
+        </div>
+        <div class="terminal" aria-label="Docker 部署命令">
+          <div class="terminal-head"><span><i></i><i></i><i></i></span><b>watchtower — deployment</b></div>
+          <pre><code><span class="prompt">$</span> git clone https://github.com/ice-a/fde-message-watch.git
+<span class="prompt">$</span> cd fde-message-watch
+<span class="prompt">$</span> cp .env.example .env
+<span class="prompt">$</span> docker compose up -d --build
+<span class="output">✓ Watchtower is online on port 3000</span></code></pre>
+          <div class="terminal-foot"><span>NODE 22+</span><span>DOCKER READY</span><span>SELF-HOSTED</span></div>
+        </div>
+      </section>
+
+      <section id="quickstart" class="section quickstart">
+        <header class="section-head">
+          <p class="kicker"><span></span> QUICK START</p>
+          <h2>选择适合你的运行方式</h2>
+        </header>
+        <div class="quick-grid">
+          <article>
+            <div class="quick-label">A / DOCKER</div>
+            <h3>服务器部署</h3>
+            <p>适合长期运行和多人访问。数据通过 Volume 独立持久化。</p>
+            <pre><code>cp .env.example .env
+docker compose up -d --build</code></pre>
+            <a href="https://github.com/ice-a/fde-message-watch#docker-部署" target="_blank" rel="noreferrer">部署文档 ↗</a>
+          </article>
+          <article>
+            <div class="quick-label">B / EXTENSION</div>
+            <h3>浏览器插件</h3>
+            <p>适合登录态、动态页面。点选区域即可绑定后台。</p>
+            <pre><code>npm install
+npm run build:extensions</code></pre>
+            <a href="https://github.com/ice-a/fde-message-watch#浏览器插件" target="_blank" rel="noreferrer">安装说明 ↗</a>
+          </article>
+          <article>
+            <div class="quick-label">C / DEVELOPMENT</div>
+            <h3>本地开发</h3>
+            <p>Vue 3 + Vite 前端，Node.js 服务端，热更新开箱即用。</p>
+            <pre><code>npm install
+npm run dev</code></pre>
+            <a href="https://github.com/ice-a/fde-message-watch#本地开发" target="_blank" rel="noreferrer">开发指南 ↗</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="section scenarios">
+        <div class="scenario-title"><p class="kicker"><span></span> USE CASES</p><h2>值得盯住的变化</h2></div>
+        <div class="scenario-list">
+          <div><span>01</span><b>商品上新</b><small>价格 / 库存 / 到货状态</small></div>
+          <div><span>02</span><b>公告发布</b><small>招标 / 活动 / 政务信息</small></div>
+          <div><span>03</span><b>考试结果</b><small>成绩 / 名单 / 录取状态</small></div>
+          <div><span>04</span><b>后台数据</b><small>订单 / 库存 / 任务状态</small></div>
+          <div><span>05</span><b>内容更新</b><small>新闻 / 博客 / 论坛正文</small></div>
+          <div><span>06</span><b>接口响应</b><small>JSON 文本与可用性变化</small></div>
+        </div>
+      </section>
+
+      <section class="closing">
+        <p class="kicker"><span></span> OPEN SOURCE · SELF-HOSTED</p>
+        <h2>让重要更新，<br />及时抵达。</h2>
+        <div class="closing-actions">
+          <a class="button primary" href="https://github.com/ice-a/fde-message-watch" target="_blank" rel="noreferrer">前往 GitHub <span>↗</span></a>
+          <span>MIT License · Node.js 22+ · Vue 3</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wordmark"><span class="mark"><i></i><i></i><i></i></span><span>哨塔<small>WEB WATCHTOWER</small></span></div>
+      <p>为需要盯住页面的人而建。</p>
+      <a href="https://github.com/ice-a/fde-message-watch" target="_blank" rel="noreferrer">ice-a/fde-message-watch ↗</a>
+    </footer>
+
+    <script src="./assets/site.js"></script>
+  </body>
+</html>

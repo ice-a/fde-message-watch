@@ -1,0 +1,14 @@
+services:
+  web-watch:
+    build: .
+    container_name: fde-message-watch
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      FETCH_TIMEOUT_MS: ${FETCH_TIMEOUT_MS:-15000}
+      MAX_RESPONSE_BYTES: ${MAX_RESPONSE_BYTES:-3000000}
+    volumes:
+      - ./data:/app/data

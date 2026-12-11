@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "哨塔网页监控 - Firefox",
+  "version": "1.0.0",
+  "description": "监控当前网页内容变化，并推送到自托管哨塔服务。",
+  "permissions": ["storage", "activeTab", "scripting", "alarms"],
+  "optional_permissions": ["notifications"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "scripts": ["monitor-core.js", "background.js"]
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["picker.js"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
+  "action": {
+    "default_title": "哨塔网页监控",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "web-watchtower@fde.local",
+      "strict_min_version": "115.0"
+    }
+  }
+}
