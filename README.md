@@ -57,6 +57,8 @@ npm run build:extensions
 - `dist/extensions/chrome/`：Chrome 解压安装目录
 - `dist/extensions/firefox/`：Firefox 解压安装目录
 
+也可以在 [GitHub Actions](https://github.com/ice-a/fde-message-watch/actions/workflows/build-extensions.yml) 中下载最近一次自动构建生成的插件包。
+
 ### Chrome 安装
 
 1. 打开 `chrome://extensions/`。
@@ -69,6 +71,8 @@ npm run build:extensions
 6. 首次使用系统通知时点击“授权并测试”，在浏览器权限提示中允许通知。
 
 发布到 Chrome Web Store 时，上传 `chrome-web-watchtower.zip`。
+
+推送 `master` 分支后，GitHub Actions 会自动构建 Chrome 与 Firefox 插件包，并保存为工作流构建产物。推送 `v*` 标签时，同一批安装包会自动附加到 GitHub Release。
 
 ### Firefox 安装
 

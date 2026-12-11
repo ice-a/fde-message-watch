@@ -1,0 +1,65 @@
+name: Build Browser Extensions
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'extensions/**'
+      - 'scripts/build-extensions.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/build-extensions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: browser-extensions
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build extension packages
+        run: npm run build:extensions
+
+      - name: Verify extension packages
+        run: |
+          test -f dist/extensions/chrome-web-watchtower.zip
+          test -f dist/extensions/firefox-web-watchtower.zip
+          unzip -t dist/extensions/chrome-web-watchtower.zip
+          unzip -t dist/extensions/firefox-web-watchtower.zip
+
+      - name: Upload browser extension artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-extensions
+          path: |
+            dist/extensions/chrome-web-watchtower.zip
+            dist/extensions/firefox-web-watchtower.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish browser extension packages to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/extensions/chrome-web-watchtower.zip
+            dist/extensions/firefox-web-watchtower.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true
