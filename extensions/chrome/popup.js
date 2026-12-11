@@ -185,7 +185,7 @@ elements['config-form'].addEventListener('submit', async (event) => {
 elements['backend-mode'].addEventListener('change', () => {
   elements['server-fields'].hidden = elements['backend-mode'].value === 'local'
   elements.sync.disabled = elements['backend-mode'].value === 'local'
-  elements.register.textContent = elements['backend-mode'].value === 'local' ? '绑定此页面' : '绑定此页面到后台'
+  elements.register.textContent = elements['backend-mode'].value === 'local' ? '绑定页面' : '绑定后台'
 })
 
 elements['notification-permission'].addEventListener('click', async () => {
@@ -218,7 +218,7 @@ elements.register.addEventListener('click', async () => {
   elements.register.textContent = '绑定中…'
   const result = await chrome.runtime.sendMessage({ type: 'register-tab', tabId: tab.id })
   elements.register.disabled = false
-  elements.register.textContent = elements['backend-mode'].value === 'local' ? '绑定此页面' : '绑定此页面到后台'
+  elements.register.textContent = elements['backend-mode'].value === 'local' ? '绑定页面' : '绑定后台'
   if (!result.ok) return setMessage(result.error, true)
   elements['binding-status'].textContent = `已绑定 · 刷新 ${result.binding.intervalSeconds} 秒`
   elements['binding-status'].className = 'binding-status bound'

@@ -40,8 +40,8 @@ svg { display: block; }
 .binding-status { overflow: hidden; color: var(--tertiary); font-size: 9px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
 .binding-status.bound { color: #248a3d; }
 h1 { margin: 8px 0 17px; overflow: hidden; font-size: 19px; line-height: 1.35; letter-spacing: -.025em; text-overflow: ellipsis; white-space: nowrap; }
-.actions { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 7px; }
-.actions button, .permission-box button { min-height: 36px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--divider); border-radius: 10px; color: var(--text); background: var(--surface); font-size: 10px; font-weight: 500; transition: transform .18s var(--ease), background-color .18s ease, border-color .18s ease; }
+.actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.actions button, .permission-box button { flex: 1 1 auto; min-width: fit-content; min-height: 36px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--divider); border-radius: 10px; color: var(--text); background: var(--surface); font-size: 10px; font-weight: 500; white-space: nowrap; transition: transform .18s var(--ease), background-color .18s ease, border-color .18s ease; }
 .actions button:hover, .permission-box button:hover { border-color: #b7b7bd; background: #fafafa; }
 .actions button:active { transform: scale(.97); }
 .actions button:disabled { opacity: .5; cursor: wait; }
