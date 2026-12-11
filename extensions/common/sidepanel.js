@@ -44,7 +44,8 @@ function renderTasks(tasks) {
     url.rel = 'noreferrer'
     url.textContent = task.url
     const meta = document.createElement('small')
-    meta.textContent = `${task.enabled ? '启用' : '停用'} · ${task.intervalSeconds} 秒 · ${task.selectorType === 'xpath' ? 'XPath' : '整页'}${task.lastError ? ` · ${task.lastError}` : ''}`
+    const scope = task.selectedRegions?.length ? `${task.selectedRegions.length} 个区域` : '整页'
+    meta.textContent = `${task.enabled ? '启用' : '停用'} · ${task.intervalSeconds} 秒 · ${scope}${task.lastError ? ` · ${task.lastError}` : ''}`
     info.append(title, url, meta)
     const notify = document.createElement('div')
     notify.className = 'notify-stats'
@@ -119,7 +120,7 @@ function applyConfig(config) {
   elements.token.value = config.token
   elements.interval.value = config.intervalSeconds
   elements['match-mode'].value = config.matchMode
-  elements['selected-region'].textContent = config.selectedLabel || '尚未点选区域'
+  elements['selected-region'].textContent = '尚未点选区域（默认整页）'
   elements.include.value = config.includeKeywords
   elements.exclude.value = config.excludeKeywords
   elements.enabled.checked = config.enabled
@@ -145,6 +146,12 @@ async function refreshPanel() {
     ? '已授权，可在侧边栏提醒'
     : '未授权，点击“授权并测试”'
   const binding = settings.bindings?.[`tab-${tabQuery[0]?.id}`]
+  const selectedRegions = binding?.selectedRegions || binding?.regions || []
+  const selectedText = selectedRegions.length
+    ? `${selectedRegions.length} 个区域：${selectedRegions.map((region) => region.label).join(' / ')}`
+    : '尚未点选区域（默认整页）'
+  elements['selected-region'].textContent = selectedText
+  elements['selected-region'].title = selectedText
   elements['binding-status'].textContent = binding
     ? `已绑定 · 刷新 ${binding.intervalSeconds} 秒`
     : '当前页面尚未绑定'
@@ -189,9 +196,6 @@ elements['config-form'].addEventListener('submit', async (event) => {
     includeKeywords: elements.include.value,
     excludeKeywords: elements.exclude.value,
     matchMode: elements['match-mode'].value,
-    selector: currentConfig.selector || '',
-    selectorType: currentConfig.selectorType || 'css',
-    selectedLabel: currentConfig.selectedLabel || '',
     enabled: elements.enabled.checked,
     desktopNotifications: elements['desktop-notifications'].checked,
     notifyOnInitial: elements['notify-initial'].checked,

@@ -62,6 +62,7 @@ export function normalizeSnapshot(input) {
       : [],
     matchMode: input.matchMode === 'all' ? 'all' : 'any',
     notifyOnInitial: Boolean(input.notifyOnInitial),
+    resetBaseline: Boolean(input.resetBaseline),
     capturedAt: new Date().toISOString(),
   }
 }
@@ -76,8 +77,8 @@ export async function processSnapshot(store, input, { fetchImpl = fetch } = {}) 
   const existing = state.browserSnapshots.find((item) => (
     item.installationId === snapshot.installationId && item.clientTaskId === snapshot.clientTaskId
   ))
-  const firstRun = !existing
-  const changed = Boolean(existing && existing.hash !== snapshot.hash)
+  const firstRun = !existing || snapshot.resetBaseline
+  const changed = Boolean(existing && !snapshot.resetBaseline && existing.hash !== snapshot.hash)
   const shouldNotify = Boolean(
     effectiveConfig.enabled !== false
     && (changed || (firstRun && effectiveConfig.notifyOnInitial))

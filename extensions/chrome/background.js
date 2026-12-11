@@ -71,6 +71,7 @@ async function listBindings() {
       intervalSeconds: binding.intervalSeconds,
       selector: binding.selector || '',
       selectorType: binding.selectorType || 'css',
+      selectedRegions: globalThis.WebWatchCore.normalizeRegions(binding.regions),
       includeKeywords: binding.includeKeywords || [],
       excludeKeywords: binding.excludeKeywords || [],
       matchMode: binding.matchMode || 'any',
@@ -135,34 +136,46 @@ async function api(path, config, options = {}) {
   return body
 }
 
-async function collectPage(tabId, config) {
+async function collectPage(tabId, task) {
   return chrome.scripting.executeScript({
     target: { tabId },
-    func: (selector, selectorType) => {
-      let root
-      if (selectorType === 'xpath') {
-        if (!selector) return { ok: false, error: 'XPath 不能为空' }
-        let result
-        try {
-          result = document.evaluate(selector, document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null)
-        } catch (error) {
-          return { ok: false, error: `XPath 表达式无效：${error.message}` }
-        }
-        if (!result.snapshotLength) return { ok: false, error: `XPath 未匹配到内容：${selector}` }
-        root = Array.from({ length: result.snapshotLength }, (_value, index) => result.snapshotItem(index))
-      } else {
-        root = selector ? document.querySelector(selector) : document.body
-        if (!root) return { ok: false, error: selector ? `选择器未匹配：${selector}` : '页面正文不存在' }
-      }
-      const nodes = Array.isArray(root) ? root : [root]
-      const content = nodes.map((node) => {
+    func: (regions) => {
+      const cleanNodes = (nodes) => nodes.map((node) => {
         const clone = node.cloneNode(true)
         clone.querySelectorAll?.('script,style,noscript,template,svg').forEach((element) => element.remove())
         return clone.innerText || clone.textContent || ''
       }).join('\n')
+
+      const extractRegion = (region) => {
+        try {
+          if (region.selectorType === 'xpath') {
+            const result = document.evaluate(region.selector, document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null)
+            if (!result.snapshotLength) return { label: region.label, error: 'XPath 未匹配到内容' }
+            return { label: region.label, content: cleanNodes(Array.from({ length: result.snapshotLength }, (_value, index) => result.snapshotItem(index))) }
+          }
+          const nodes = Array.from(document.querySelectorAll(region.selector))
+          if (!nodes.length) return { label: region.label, error: '选择器未匹配到内容' }
+          return { label: region.label, content: cleanNodes(nodes) }
+        } catch (error) {
+          return { label: region.label, error: error.message }
+        }
+      }
+
+      if (!regions?.length) {
+        const content = cleanNodes([document.body])
+        if (!content) return { ok: false, error: '页面正文不存在' }
+        return { ok: true, title: document.title, url: location.href, content }
+      }
+
+      const extracted = regions.map(extractRegion)
+      const failed = extracted.filter((item) => item.error)
+      if (failed.length === extracted.length) {
+        return { ok: false, error: failed.map((item) => `${item.label}: ${item.error}`).join('；') }
+      }
+      const content = extracted.map((item) => item.error ? `[${item.label} 未匹配]` : item.content).join('\n')
       return { ok: true, title: document.title, url: location.href, content }
     },
-    args: [config.selector, config.selectorType],
+    args: [Array.isArray(task?.regions) ? task.regions : []],
   }).then((results) => {
     const result = results?.[0]
     if (!result) return { ok: false, error: '无法读取页面内容' }
@@ -172,31 +185,51 @@ async function collectPage(tabId, config) {
   }).catch((error) => ({ ok: false, error: error.message }))
 }
 
-async function registerCurrentTab(tabId, config) {
+async function registerCurrentTab(tabId, config, selection = null) {
   const installationId = await getInstallationId()
-  const page = await collectPage(tabId, config)
+  const bindings = await getBindings()
+  const existing = bindings[`tab-${tabId}`]
+  const previousRegions = globalThis.WebWatchCore.normalizeRegions(
+    existing?.regions?.length
+      ? existing.regions
+      : existing?.selector
+        ? [{ selector: existing.selector, selectorType: existing.selectorType, label: existing.selectedLabel || existing.selector }]
+        : [],
+  )
+  const regions = selection
+    ? globalThis.WebWatchCore.appendRegion(previousRegions, selection)
+    : previousRegions
+  const regionsChanged = JSON.stringify(previousRegions) !== JSON.stringify(regions)
+  const page = await collectPage(tabId, { regions })
   if (!page?.ok) throw new Error(page?.error || '无法读取页面')
   const clientTaskId = `tab-${tabId}`
   const includeKeywords = config.includeKeywords.split(/[,，\n]/).map((item) => item.trim()).filter(Boolean)
   const excludeKeywords = config.excludeKeywords.split(/[,，\n]/).map((item) => item.trim()).filter(Boolean)
+  const selectorSummary = globalThis.WebWatchCore.describeRegions(regions)
+  const selectorType = regions[0]?.selectorType || 'css'
   const binding = {
     clientTaskId,
-    browserTaskId: '',
+    browserTaskId: existing?.browserTaskId || '',
     tabId: String(tabId),
     url: page.url,
     title: page.title,
     enabled: config.enabled,
     intervalSeconds: config.intervalSeconds,
-    selector: config.selector,
-    selectorType: config.selectorType,
+    regions,
+    selector: selectorSummary,
+    selectorType,
+    selectedLabel: selectorSummary,
     includeKeywords,
     excludeKeywords,
     matchMode: config.matchMode,
     notifyOnInitial: config.notifyOnInitial,
-    revision: 0,
-    createdAt: Date.now(),
-    lastHash: '',
-    nextCheckAt: Date.now(),
+    revision: existing?.revision || 0,
+    createdAt: existing?.createdAt || Date.now(),
+    lastHash: regionsChanged ? '' : (existing?.lastHash || ''),
+    lastCheckedAt: existing?.lastCheckedAt || '',
+    lastNotifiedAt: existing?.lastNotifiedAt || '',
+    notificationCount: Number(existing?.notificationCount || 0),
+    nextCheckAt: regionsChanged ? Date.now() : (existing?.nextCheckAt || Date.now()),
   }
 
   if (config.backendEnabled !== false) {
@@ -210,8 +243,8 @@ async function registerCurrentTab(tabId, config) {
         title: page.title,
         enabled: config.enabled,
         intervalSec: config.intervalSeconds,
-        selector: config.selector,
-        selectorType: config.selectorType,
+        selector: selectorSummary,
+        selectorType,
         includeKeywords,
         excludeKeywords,
         matchMode: config.matchMode,
@@ -222,6 +255,7 @@ async function registerCurrentTab(tabId, config) {
     binding.intervalSeconds = result.task.intervalSec
     binding.selector = result.task.selector
     binding.selectorType = result.task.selectorType
+    binding.selectedLabel = result.task.selector
     binding.includeKeywords = result.task.includeKeywords
     binding.excludeKeywords = result.task.excludeKeywords
     binding.matchMode = result.task.matchMode
@@ -230,7 +264,7 @@ async function registerCurrentTab(tabId, config) {
   }
 
   await saveBinding(binding)
-  await sendSnapshot(binding, config)
+  await sendSnapshot(binding, config, { resetBaseline: regionsChanged })
   return binding
 }
 
@@ -248,16 +282,12 @@ async function sendDesktopNotification(binding, result) {
   })
 }
 
-async function sendSnapshot(binding, config) {
-  const page = await collectPage(Number(binding.tabId), {
-    ...config,
-    selector: binding.selector,
-    selectorType: binding.selectorType,
-  })
+async function sendSnapshot(binding, config, { resetBaseline = false } = {}) {
+  const page = await collectPage(Number(binding.tabId), binding)
   if (!page?.ok) throw new Error(page?.error || '无法读取页面')
   let result
   if (config.backendEnabled === false) {
-    result = await globalThis.WebWatchCore.evaluateSnapshot(binding.lastHash, page.content, {
+    result = await globalThis.WebWatchCore.evaluateSnapshot(resetBaseline ? '' : binding.lastHash, page.content, {
       enabled: binding.enabled,
       notifyOnInitial: binding.notifyOnInitial,
       includeKeywords: binding.includeKeywords,
@@ -287,6 +317,7 @@ async function sendSnapshot(binding, config) {
         excludeKeywords: binding.excludeKeywords,
         matchMode: binding.matchMode,
         notifyOnInitial: binding.notifyOnInitial,
+        resetBaseline,
       }),
     })
     if (config.desktopNotifications !== false && result.shouldNotify) {
@@ -405,17 +436,12 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === 'element-selected') {
-    getConfig().then((config) => saveConfig({
-      ...config,
-      selector: message.selection.selector,
-      selectorType: message.selection.selectorType,
-      selectedLabel: message.selection.label,
-    })).then(async (config) => {
-      const tabId = sender.tab?.id
-      if (!tabId) throw new Error('无法识别点选页面')
-      await registerCurrentTab(tabId, config)
-      sendResponse({ ok: true, config })
-    }).catch((error) => sendResponse({ ok: false, error: error.message }))
+    getConfig().then((config) => {
+      if (!sender.tab?.id) throw new Error('无法识别点选页面')
+      return registerCurrentTab(sender.tab.id, config, message.selection)
+    })
+      .then((binding) => sendResponse({ ok: true, config, binding }))
+      .catch((error) => sendResponse({ ok: false, error: error.message }))
     return true
   }
   if (message?.type === 'get-config') {

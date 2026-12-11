@@ -74,3 +74,26 @@ test('排除关键词阻止浏览器变更通知', async (t) => {
   assert.equal(result.changed, true)
   assert.equal(result.shouldNotify, false)
 })
+
+test('选区更新后以新页面重置基线', async (t) => {
+  const store = await createStore(t)
+  const fetchImpl = async () => {
+    throw new Error('不应发送通知')
+  }
+  await processSnapshot(store, baseSnapshot, { fetchImpl })
+  const reset = await processSnapshot(store, {
+    ...baseSnapshot,
+    content: '新增监控区域后的页面内容',
+    resetBaseline: true,
+  }, { fetchImpl })
+  assert.equal(reset.firstRun, true)
+  assert.equal(reset.changed, false)
+  assert.equal(reset.shouldNotify, false)
+
+  const next = await processSnapshot(store, {
+    ...baseSnapshot,
+    content: '新增监控区域后的页面内容已变化',
+  }, { fetchImpl })
+  assert.equal(next.changed, true)
+  assert.equal(next.shouldNotify, true)
+})

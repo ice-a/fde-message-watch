@@ -111,3 +111,17 @@ test('同网址任务允许页面重新打开后恢复', async () => {
   assert.equal(core.sameTaskUrl('https://example.com/news?id=1', 'https://example.com/news?id=2'), true)
   assert.equal(core.sameTaskUrl('https://example.com/news', 'https://example.com/other'), false)
 })
+
+test('同页多选区去重并生成监控范围', async () => {
+  const core = await loadCore()
+  const regions = core.appendRegion([
+    { selector: '//*[@id="price"]', selectorType: 'xpath', label: '价格' },
+  ], { selector: '//*[@id="stock"]', selectorType: 'xpath', label: '库存' })
+  const duplicate = core.appendRegion(regions, { selector: '//*[@id="price"]', selectorType: 'xpath', label: '价格更新' })
+
+  assert.equal(regions.length, 2)
+  assert.equal(duplicate.length, 2)
+  assert.equal(duplicate[0].label, '价格更新')
+  assert.equal(core.describeRegions(duplicate), '价格更新 | 库存')
+  assert.equal(core.describeRegions([]), '整页')
+})

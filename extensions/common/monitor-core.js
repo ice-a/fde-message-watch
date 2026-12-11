@@ -86,6 +86,37 @@ function sameTaskUrl(left, right) {
   }
 }
 
+function normalizeRegions(input) {
+  if (!Array.isArray(input)) return []
+  const regions = []
+  for (const item of input) {
+    const selector = String(item?.selector || '').trim()
+    if (!selector) continue
+    const region = {
+      selector,
+      selectorType: item.selectorType === 'xpath' ? 'xpath' : 'css',
+      label: String(item?.label || selector).trim() || selector,
+      selectedAt: String(item?.selectedAt || '').trim(),
+    }
+    const index = regions.findIndex((existing) => (
+      existing.selector === region.selector && existing.selectorType === region.selectorType
+    ))
+    if (index >= 0) regions[index] = region
+    else regions.push(region)
+  }
+  return regions
+}
+
+function appendRegion(regions, selection) {
+  return normalizeRegions([...normalizeRegions(regions), selection])
+}
+
+function describeRegions(regions) {
+  const normalized = normalizeRegions(regions)
+  if (!normalized.length) return '整页'
+  return normalized.map((region) => region.label).join(' | ')
+}
+
 globalThis.WebWatchCore = Object.freeze({
   normalizeContent,
   hashContent,
@@ -94,4 +125,7 @@ globalThis.WebWatchCore = Object.freeze({
   normalizeTaskPatch,
   applyTaskPatch,
   sameTaskUrl,
+  normalizeRegions,
+  appendRegion,
+  describeRegions,
 })
