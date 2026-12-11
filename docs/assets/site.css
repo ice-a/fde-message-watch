@@ -201,6 +201,16 @@ h1 span { color: var(--blue); }
 .preview-toolbar > em { justify-self: end; display: flex; align-items: center; gap: 6px; color: #248a3d; font-style: normal; }
 .preview-toolbar > em i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
 
+.usage-section { background: #fff; border-block: 1px solid var(--divider-soft); }
+.usage-grid { display: grid; grid-template-columns: .78fr 1.22fr; gap: 90px; align-items: start; }
+.usage-grid .section-heading > p:last-child { margin: 18px 0 0; color: var(--text-secondary); font-size: 16px; line-height: 1.7; }
+.usage-list { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--divider-soft); }
+.usage-list li { display: grid; grid-template-columns: 42px 1fr; gap: 16px; padding: 23px 0; border-bottom: 1px solid var(--divider-soft); }
+.usage-list li:last-child { border-bottom: 0; }
+.usage-step { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 50%; color: var(--blue); background: rgba(0,113,227,.09); font-size: 11px; font-weight: 600; }
+.usage-list strong { display: block; font-size: 16px; }
+.usage-list p { margin: 7px 0 0; color: var(--text-secondary); font-size: 13px; line-height: 1.7; }
+
 .closing { padding-block: 130px; text-align: center; }
 .closing .eyebrow { display: flex; justify-content: center; align-items: center; }
 .closing h2 { margin: 0; font-size: clamp(52px, 6.5vw, 78px); line-height: 1.06; font-weight: 700; letter-spacing: -.055em; }
@@ -225,7 +235,7 @@ footer { border-top: 1px solid var(--divider-soft); background: rgba(255, 255, 2
   .app-window { transform: none; }
   .feature-grid { grid-template-columns: repeat(2, 1fr); }
   .feature-card-wide { grid-column: span 2; }
-  .workflow-grid, .scenario-grid, .extension-grid { grid-template-columns: 1fr; gap: 55px; }
+  .workflow-grid, .scenario-grid, .extension-grid, .usage-grid { grid-template-columns: 1fr; gap: 55px; }
   .quick-grid { grid-template-columns: 1fr; }
   .quick-grid article { display: grid; grid-template-columns: 60px 1fr; column-gap: 18px; }
   .quick-icon { grid-row: span 3; margin-bottom: 0; }
