@@ -461,13 +461,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         type: 'basic',
         iconUrl: 'icons/icon128.png',
         title: '哨塔网页监控',
-        message: 'Windows 桌面通知已启用，页面变化会在这里提醒。',
+        message: '系统桌面通知已启用，页面变化会在这里提醒。',
       }).then(() => sendResponse({ ok: true })).catch((error) => sendResponse({ ok: false, error: error.message }))
     })
     return true
   }
   if (message?.type === 'save-config') {
-    saveConfig(message.config).then((config) => sendResponse({ ok: true, config }))
+    saveConfig(message.config)
+      .then((config) => sendResponse({ ok: true, config }))
+      .catch((error) => sendResponse({ ok: false, error: error.message }))
     return true
   }
   if (message?.type === 'start-picker') {

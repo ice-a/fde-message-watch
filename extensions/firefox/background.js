@@ -438,12 +438,14 @@ browser.runtime.onMessage.addListener((message, sender) => {
         type: 'basic',
         iconUrl: 'icons/icon128.png',
         title: '哨塔网页监控',
-        message: 'Windows 桌面通知已启用，页面变化会在这里提醒。',
+        message: '系统桌面通知已启用，页面变化会在这里提醒。',
       })
     }).then(() => ({ ok: true })).catch((error) => ({ ok: false, error: error.message }))
   }
   if (message?.type === 'save-config') {
-    return saveConfig(message.config).then((config) => ({ ok: true, config }))
+    return saveConfig(message.config)
+      .then((config) => ({ ok: true, config }))
+      .catch((error) => ({ ok: false, error: error.message }))
   }
   if (message?.type === 'start-picker') {
     browser.scripting.executeScript({

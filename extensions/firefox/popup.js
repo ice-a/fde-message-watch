@@ -5,6 +5,8 @@ const elements = Object.fromEntries([
   'task-id', 'task-title', 'task-interval', 'task-match-mode', 'task-selector', 'task-include', 'task-exclude', 'task-enabled', 'task-cancel',
 ].map((id) => [id, document.getElementById(id)]))
 
+let currentConfig = {}
+
 function setMessage(text, error = false) {
   elements.message.textContent = text
   elements.message.className = error ? 'error' : 'ok'
@@ -14,9 +16,14 @@ function renderTasks(tasks) {
   elements['task-count'].textContent = `${tasks.length} 个任务`
   elements['task-list'].replaceChildren()
   if (!tasks.length) {
-    const empty = document.createElement('p')
-    empty.className = 'empty'
-    empty.textContent = '暂无任务'
+    const empty = document.createElement('div')
+    empty.className = 'empty-state'
+    const icon = document.createElement('span')
+    const title = document.createElement('p')
+    title.textContent = '暂无监控任务'
+    const hint = document.createElement('small')
+    hint.textContent = '绑定当前页面后，任务会显示在这里'
+    empty.append(icon, title, hint)
     elements['task-list'].append(empty)
     return
   }
@@ -80,9 +87,13 @@ function openTaskEditor(task) {
 }
 
 async function refreshTasks() {
-  const result = await browser.runtime.sendMessage({ type: 'list-tasks' })
-  if (!result.ok) return setMessage(result.error, true)
-  renderTasks(result.tasks)
+  try {
+    const result = await browser.runtime.sendMessage({ type: 'list-tasks' })
+    if (!result?.ok) return setMessage(result?.error || '读取任务失败', true)
+    renderTasks(result.tasks || [])
+  } catch (error) {
+    setMessage(error.message || '读取任务失败', true)
+  }
 }
 
 async function init() {
@@ -91,7 +102,10 @@ async function init() {
     browser.runtime.sendMessage({ type: 'get-config' }),
     browser.runtime.sendMessage({ type: 'get-status' }),
   ])
+  if (!settings?.config) throw new Error('无法读取插件配置')
+  if (!status) throw new Error('无法读取插件状态')
   const config = settings.config
+  currentConfig = config
   elements['page-title'].textContent = tabs[0]?.title || '无法读取当前页面'
   elements['backend-mode'].value = config.backendEnabled === false ? 'local' : 'server'
   elements['server-fields'].hidden = config.backendEnabled === false
@@ -114,6 +128,7 @@ async function init() {
   elements['binding-status'].textContent = binding
     ? `已绑定 · 刷新 ${binding.intervalSeconds} 秒`
     : '当前页面尚未绑定'
+  elements['binding-status'].className = binding ? 'binding-status bound' : 'binding-status'
   if (status.lastError) setMessage(status.lastError, true)
   await refreshTasks()
 }
@@ -121,6 +136,7 @@ async function init() {
 elements['task-refresh'].addEventListener('click', refreshTasks)
 
 elements['task-cancel'].addEventListener('click', () => elements['task-dialog'].close())
+elements['task-cancel-secondary']?.addEventListener('click', () => elements['task-dialog'].close())
 
 elements['task-edit-form'].addEventListener('submit', async (event) => {
   event.preventDefault()
@@ -153,11 +169,16 @@ elements['config-form'].addEventListener('submit', async (event) => {
     includeKeywords: elements.include.value,
     excludeKeywords: elements.exclude.value,
     matchMode: elements['match-mode'].value,
+    selector: currentConfig.selector || '',
+    selectorType: currentConfig.selectorType || 'css',
+    selectedLabel: currentConfig.selectedLabel || '',
     enabled: elements.enabled.checked,
     desktopNotifications: elements['desktop-notifications'].checked,
     notifyOnInitial: elements['notify-initial'].checked,
   }
-  await browser.runtime.sendMessage({ type: 'save-config', config })
+  const result = await browser.runtime.sendMessage({ type: 'save-config', config })
+  if (!result?.ok) return setMessage(result?.error || '设置保存失败', true)
+  currentConfig = result.config || config
   setMessage('设置已保存')
 })
 
@@ -200,6 +221,7 @@ elements.register.addEventListener('click', async () => {
   elements.register.textContent = elements['backend-mode'].value === 'local' ? '绑定此页面' : '绑定此页面到后台'
   if (!result.ok) return setMessage(result.error, true)
   elements['binding-status'].textContent = `已绑定 · 刷新 ${result.binding.intervalSeconds} 秒`
+  elements['binding-status'].className = 'binding-status bound'
   setMessage(elements['backend-mode'].value === 'local' ? '页面已绑定，插件独立监控' : '页面已绑定到后台')
   await refreshTasks()
 })
@@ -226,4 +248,4 @@ elements.scan.addEventListener('click', async () => {
   setMessage('检测完成')
 })
 
-init()
+init().catch((error) => setMessage(error.message || '插件初始化失败', true))
