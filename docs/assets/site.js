@@ -1,4 +1,4 @@
-const targets = document.querySelectorAll('.section-heading, .feature-card, .workflow-copy, .code-card, .quick-grid article, .scenario-copy, .scenario-list, .extension-copy, .extension-preview, .page-preview, .closing')
+const targets = document.querySelectorAll('.section-heading, .feature-card, .workflow-copy, .code-card, .quick-grid article, .scenario-copy, .scenario-list, .extension-copy, .extension-preview, .closing')
 
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries) => {
