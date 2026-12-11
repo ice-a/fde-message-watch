@@ -69,6 +69,8 @@ async function listBindings() {
       matchMode: binding.matchMode || 'any',
       notifyOnInitial: Boolean(binding.notifyOnInitial),
       lastCheckedAt: binding.lastCheckedAt || '',
+      lastNotifiedAt: binding.lastNotifiedAt || '',
+      notificationCount: Number(binding.notificationCount || 0),
       lastError: binding.lastError || '',
       createdAt: binding.createdAt || '',
     }))
@@ -255,6 +257,10 @@ async function sendSnapshot(binding, config) {
       matchMode: binding.matchMode,
     })
     binding.lastHash = result.hash
+    if (result.shouldNotify) {
+      binding.lastNotifiedAt = new Date().toISOString()
+      binding.notificationCount = Number(binding.notificationCount || 0) + 1
+    }
     if (config.desktopNotifications !== false) await sendDesktopNotification(binding, result)
   } else {
     const installationId = await getInstallationId()

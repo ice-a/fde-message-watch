@@ -42,6 +42,24 @@ test('独立模式内容变化触发通知', async () => {
   assert.equal(second.shouldNotify, true)
 })
 
+test('独立模式变化后以新页面为基准', async () => {
+  const core = await loadCore()
+  const config = {
+    enabled: true,
+    notifyOnInitial: false,
+    includeKeywords: [],
+    excludeKeywords: [],
+    matchMode: 'any',
+  }
+  const first = await core.evaluateSnapshot('', '回复数：15', config)
+  const second = await core.evaluateSnapshot(first.hash, '回复数：16', config)
+  const third = await core.evaluateSnapshot(second.hash, '回复数：16', config)
+  assert.equal(second.changed, true)
+  assert.equal(second.shouldNotify, true)
+  assert.equal(third.changed, false)
+  assert.equal(third.shouldNotify, false)
+})
+
 test('独立模式排除关键词阻止通知', async () => {
   const core = await loadCore()
   const config = {

@@ -66,6 +66,9 @@ h1 { margin: 8px 0 17px; overflow: hidden; font-size: 19px; line-height: 1.35; l
 .task-card strong { display: block; margin-bottom: 3px; font-size: 11px; }
 .task-card a { display: block; overflow: hidden; color: var(--blue); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .task-card small { display: block; margin-top: 5px; color: var(--tertiary); font-size: 8px; line-height: 1.5; }
+.notify-stats { margin-top: 7px; padding: 7px 8px; display: flex; align-items: center; justify-content: space-between; gap: 9px; border: 1px solid var(--divider-soft); border-radius: 8px; background: var(--surface-soft); }
+.notify-stats span { color: var(--blue); font-size: 8px; font-weight: 600; white-space: nowrap; }
+.notify-stats time { overflow: hidden; color: var(--tertiary); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 .task-actions { display: flex; gap: 6px; }
 .task-actions button { min-height: 29px; padding: 0 10px; border: 1px solid var(--divider-soft); border-radius: 8px; color: var(--secondary); background: var(--surface-soft); font-size: 9px; }
 .task-actions button:hover { color: var(--text); border-color: var(--divider); }

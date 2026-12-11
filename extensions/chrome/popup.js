@@ -41,6 +41,16 @@ function renderTasks(tasks) {
     const meta = document.createElement('small')
     meta.textContent = `${task.enabled ? '启用' : '停用'} · ${task.intervalSeconds} 秒 · ${task.selectorType === 'xpath' ? 'XPath' : '整页'}${task.lastError ? ` · ${task.lastError}` : ''}`
     info.append(title, url, meta)
+    const notify = document.createElement('div')
+    notify.className = 'notify-stats'
+    const count = document.createElement('span')
+    count.textContent = `通知 ${task.notificationCount || 0} 次`
+    const time = document.createElement('time')
+    time.textContent = task.lastNotifiedAt
+      ? `最近 ${new Date(task.lastNotifiedAt).toLocaleString('zh-CN', { hour12: false })}`
+      : '暂无通知'
+    notify.append(count, time)
+    info.append(notify)
     const actions = document.createElement('div')
     actions.className = 'task-actions'
     const scan = document.createElement('button')
@@ -50,7 +60,7 @@ function renderTasks(tasks) {
       scan.disabled = true
       const result = await chrome.runtime.sendMessage({ type: 'scan-task', clientTaskId: task.clientTaskId })
       scan.disabled = false
-      setMessage(result.ok ? (result.result.changed ? '检测到页面变化' : '检测完成，页面未变化') : result.error, !result.ok)
+      setMessage(result.ok ? (result.result.changed ? '检测到页面变化，已以新页面为基准' : '检测完成，页面未变化') : result.error, !result.ok)
       await refreshTasks()
     })
     const edit = document.createElement('button')
@@ -245,7 +255,7 @@ elements.scan.addEventListener('click', async () => {
   elements.scan.disabled = false
   elements.scan.textContent = '立即检测'
   if (!result.ok) return setMessage(result.error, true)
-  setMessage('检测完成')
+  setMessage(result.result?.changed ? '检测到页面变化，已以新页面为基准' : '检测完成')
 })
 
 init().catch((error) => setMessage(error.message || '插件初始化失败', true))
