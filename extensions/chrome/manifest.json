@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "哨塔网页监控 - Chrome",
   "version": "1.0.0",
-  "description": "监控当前网页内容变化，并推送到自托管哨塔服务。",
+  "description": "在浏览器中独立监控当前网页内容变化，并用系统通知提醒。",
   "permissions": ["storage", "activeTab", "scripting", "alarms", "sidePanel"],
   "optional_permissions": ["notifications"],
   "host_permissions": ["http://*/*", "https://*/*"],

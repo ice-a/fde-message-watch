@@ -4,13 +4,11 @@ const tabs = extensionApi.tabs
 const storage = extensionApi.storage
 
 const elements = Object.fromEntries([
-  'state', 'page-title', 'scan', 'register', 'sync', 'pick', 'selected-region', 'binding-status', 'config-form', 'backend-mode', 'server-fields',
-  'server-url', 'token', 'interval', 'match-mode', 'include', 'exclude', 'enabled', 'desktop-notifications', 'notify-initial',
+  'state', 'page-title', 'scan', 'register', 'pick', 'selected-region', 'binding-status', 'config-form',
+  'interval', 'match-mode', 'include', 'exclude', 'enabled', 'desktop-notifications', 'notify-initial',
   'notification-permission', 'notification-status', 'message', 'task-count', 'task-list', 'task-refresh', 'task-dialog', 'task-edit-form',
-  'task-id', 'task-title', 'task-interval', 'task-match-mode', 'task-selector', 'task-include', 'task-exclude', 'task-enabled', 'task-cancel',
+  'task-id', 'task-title', 'task-interval', 'task-match-mode', 'task-include', 'task-exclude', 'task-enabled', 'task-cancel',
 ].map((id) => [id, document.getElementById(id)]))
-
-let currentConfig = {}
 
 function setMessage(text, error = false) {
   elements.message.textContent = text
@@ -95,7 +93,6 @@ function openTaskEditor(task) {
   elements['task-title'].value = task.title || ''
   elements['task-interval'].value = task.intervalSeconds
   elements['task-match-mode'].value = task.matchMode || 'any'
-  elements['task-selector'].value = task.selector || ''
   elements['task-include'].value = (task.includeKeywords || []).join(', ')
   elements['task-exclude'].value = (task.excludeKeywords || []).join(', ')
   elements['task-enabled'].checked = task.enabled !== false
@@ -113,21 +110,13 @@ async function refreshTasks() {
 }
 
 function applyConfig(config) {
-  currentConfig = config
-  elements['backend-mode'].value = config.backendEnabled === false ? 'local' : 'server'
-  elements['server-fields'].hidden = config.backendEnabled === false
-  elements['server-url'].value = config.serverUrl
-  elements.token.value = config.token
   elements.interval.value = config.intervalSeconds
   elements['match-mode'].value = config.matchMode
-  elements['selected-region'].textContent = '尚未点选区域（默认整页）'
   elements.include.value = config.includeKeywords
   elements.exclude.value = config.excludeKeywords
   elements.enabled.checked = config.enabled
   elements['desktop-notifications'].checked = config.desktopNotifications !== false
   elements['notify-initial'].checked = config.notifyOnInitial
-  elements.sync.disabled = config.backendEnabled === false
-  elements.register.textContent = config.backendEnabled === false ? '绑定页面' : '绑定后台'
 }
 
 async function refreshPanel() {
@@ -143,7 +132,7 @@ async function refreshPanel() {
   elements.state.textContent = status.lastError ? '异常' : '已就绪'
   elements.state.className = status.lastError ? 'error' : 'ready'
   elements['notification-status'].textContent = status.notificationPermission === 'granted'
-    ? '已授权，可在侧边栏提醒'
+    ? '已授权，可在系统通知中提醒'
     : '未授权，点击“授权并测试”'
   const binding = settings.bindings?.[`tab-${tabQuery[0]?.id}`]
   const selectedRegions = binding?.selectedRegions || binding?.regions || []
@@ -174,7 +163,6 @@ elements['task-edit-form'].addEventListener('submit', async (event) => {
       title: elements['task-title'].value,
       intervalSeconds: Number(elements['task-interval'].value),
       matchMode: elements['task-match-mode'].value,
-      selector: elements['task-selector'].value,
       includeKeywords: elements['task-include'].value,
       excludeKeywords: elements['task-exclude'].value,
       enabled: elements['task-enabled'].checked,
@@ -189,9 +177,6 @@ elements['task-edit-form'].addEventListener('submit', async (event) => {
 elements['config-form'].addEventListener('submit', async (event) => {
   event.preventDefault()
   const config = {
-    backendEnabled: elements['backend-mode'].value === 'server',
-    serverUrl: elements['server-url'].value.trim().replace(/\/$/, ''),
-    token: elements.token.value.trim(),
     intervalSeconds: Number(elements.interval.value),
     includeKeywords: elements.include.value,
     excludeKeywords: elements.exclude.value,
@@ -202,14 +187,8 @@ elements['config-form'].addEventListener('submit', async (event) => {
   }
   const result = await runtime.sendMessage({ type: 'save-config', config })
   if (!result?.ok) return setMessage(result?.error || '设置保存失败', true)
-  currentConfig = result.config || config
+  applyConfig(result.config || config)
   setMessage('设置已保存')
-})
-
-elements['backend-mode'].addEventListener('change', () => {
-  elements['server-fields'].hidden = elements['backend-mode'].value === 'local'
-  elements.sync.disabled = elements['backend-mode'].value === 'local'
-  elements.register.textContent = elements['backend-mode'].value === 'local' ? '绑定页面' : '绑定后台'
 })
 
 elements['notification-permission'].addEventListener('click', async () => {
@@ -222,7 +201,7 @@ elements['notification-permission'].addEventListener('click', async () => {
     return
   }
   const test = await runtime.sendMessage({ type: 'test-notification' })
-  elements['notification-status'].textContent = '已授权，可在侧边栏提醒'
+  elements['notification-status'].textContent = '已授权，可在系统通知中提醒'
   setMessage(test.ok ? '通知权限已授权，测试通知已发送' : test.error, !test.ok)
   elements['notification-permission'].disabled = false
 })
@@ -242,22 +221,12 @@ elements.register.addEventListener('click', async () => {
   elements.register.textContent = '绑定中…'
   const result = await runtime.sendMessage({ type: 'register-tab', tabId: tab.id })
   elements.register.disabled = false
-  elements.register.textContent = elements['backend-mode'].value === 'local' ? '绑定页面' : '绑定后台'
+  elements.register.textContent = '开始监控'
   if (!result.ok) return setMessage(result.error, true)
   elements['binding-status'].textContent = `已绑定 · 刷新 ${result.binding.intervalSeconds} 秒`
   elements['binding-status'].className = 'binding-status bound'
-  setMessage(elements['backend-mode'].value === 'local' ? '页面已绑定，插件独立监控' : '页面已绑定到后台')
+  setMessage('页面已绑定，插件将独立监控')
   await refreshTasks()
-})
-
-elements.sync.addEventListener('click', async () => {
-  elements.sync.disabled = true
-  elements.sync.textContent = '同步中…'
-  const result = await runtime.sendMessage({ type: 'sync-now' })
-  elements.sync.disabled = false
-  elements.sync.textContent = '同步配置'
-  if (!result.ok) return setMessage(result.error, true)
-  setMessage('已同步后台配置')
 })
 
 elements.scan.addEventListener('click', async () => {

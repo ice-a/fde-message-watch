@@ -3,29 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "可自托管的网页内容变更监控与消息推送工具",
+  "description": "浏览器独立网页变更监控插件",
   "scripts": {
-    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:client\"",
-    "dev:server": "node --watch src/server/index.js",
-    "dev:client": "vite",
-    "build": "vite build",
     "build:extensions": "node scripts/build-extensions.mjs",
-    "build:all": "npm run build && npm run build:extensions",
-    "start": "node src/server/index.js",
     "test": "node --test --test-reporter=spec",
-    "check": "npm run build:all && npm test"
-  },
-  "dependencies": {
-    "@xmldom/xmldom": "^0.9.12",
-    "cheerio": "^1.1.2",
-    "express": "^5.1.0",
-    "vue": "^3.5.21",
-    "xpath": "^0.0.34"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.1",
-    "concurrently": "^9.2.1",
-    "vite": "^7.1.7"
+    "check": "npm run build:extensions && npm test"
   },
   "engines": {
     "node": ">=22"

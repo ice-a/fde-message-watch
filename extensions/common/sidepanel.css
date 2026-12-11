@@ -1,4 +1,4 @@
-@import url('./popup.css');
+@import url('./panel.css');
 
 body.side-panel { width: 100%; min-width: 320px; max-width: none; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 body.side-panel main { flex: 1 1 auto; min-height: 0; height: auto; overflow-y: auto; padding: 0 16px 20px; }
